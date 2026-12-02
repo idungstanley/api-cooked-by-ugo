@@ -1,5 +1,6 @@
 import { env } from '../../config/env.js'
 import { escapeHtml, sendEmail } from '../../services/email.js'
+import { sendSms } from '../../services/sms.js'
 import {
   button,
   label,
@@ -271,4 +272,31 @@ export const emailRiderAssigned = (
       ${button('My deliveries', `${env.ADMIN_URL}/deliveries`)}`,
     }),
   })
+}
+
+const shortClock = (time: Date) =>
+  time.toLocaleString('en-GB', {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/London',
+  })
+
+/** A short text for staff phones: enough to know what came in and open it. */
+export const smsNewOrder = (order: OrderDoc, phones: string[]) => {
+  if (phones.length === 0) return
+  const items = order.items.reduce((count, { quantity }) => count + quantity, 0)
+  const paid = order.paymentMethod === 'card' ? 'Paid by card' : 'Pay on delivery'
+  const when = order.scheduledFor
+    ? `Start ${shortClock(order.scheduledFor)}`
+    : `Arrives ~${shortClock(arrivalTime(order))}`
+  const content = [
+    `New order ${order.number}: ${money(order.total)}, ${items} item${items === 1 ? '' : 's'}. ${paid}.`,
+    `${order.customerName}, ${order.postcode}. ${when}.`,
+    order.allergyNote ? `ALLERGY: ${order.allergyNote}` : '',
+    `${env.ADMIN_URL}/orders/${order._id}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+  for (const phone of phones) sendSms(phone, content)
 }

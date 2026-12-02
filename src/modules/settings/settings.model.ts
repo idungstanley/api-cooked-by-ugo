@@ -27,6 +27,8 @@ export interface ShopSettingsDoc {
   deliveryMinutes: number
   /** Customers must sign in or create an account to place an order. */
   accountRequired: boolean
+  /** Staff phones that get a text for every new order. */
+  orderAlertPhones: string[]
 }
 
 export const SETTINGS_ID = 'shop'
@@ -72,6 +74,7 @@ export const ShopSettings = model<ShopSettingsDoc>(
       prepMinutes: { type: Number, default: 30 },
       deliveryMinutes: { type: Number, default: 20 },
       accountRequired: { type: Boolean, default: true },
+      orderAlertPhones: { type: [String], default: [] },
     },
     baseOptions,
   ),

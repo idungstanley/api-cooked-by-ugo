@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { requireAuth, requirePermission } from '../../middleware/auth.js'
 import { parse } from '../../middleware/validate.js'
 import { locatePostcode } from '../../services/postcodes.js'
+import { phoneNumber } from '../orders/orders.schema.js'
 import { getSettings, SETTINGS_ID, ShopSettings } from './settings.model.js'
 
 const clock = z.string().regex(/^\d{2}:\d{2}$/)
@@ -39,6 +40,7 @@ const settingsInput = z.object({
   freeDeliveryThreshold: pence.nullable().default(null),
   prepMinutes: z.number().int().min(5).max(240),
   deliveryMinutes: z.number().int().min(5).max(180),
+  orderAlertPhones: z.array(phoneNumber).max(3, 'Up to 3 numbers').default([]),
 })
 
 export const settingsRouter = Router()

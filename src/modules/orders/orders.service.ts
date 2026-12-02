@@ -32,6 +32,7 @@ import {
   emailDelivered,
   emailRiderAssigned,
   emailOrderConfirmation,
+  smsNewOrder,
   emailOutForDelivery,
   emailRefund,
   emailScheduledReminder,
@@ -79,6 +80,9 @@ const announceNewOrder = (order: OrderRecord) => {
   } catch (error) {
     console.error(`Could not announce ${order.number}`, error)
   }
+  getSettings()
+    .then(({ orderAlertPhones }) => smsNewOrder(order, orderAlertPhones ?? []))
+    .catch((error) => console.error(`Could not text ${order.number}`, error))
 }
 
 const orderResult = (order: OrderRecord, clientSecret?: string) => ({
