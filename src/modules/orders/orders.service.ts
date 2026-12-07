@@ -1,3 +1,4 @@
+import { markPopularDishes } from '../catalog/popular.js'
 import {
   ALLOWED_TRANSITIONS,
   UNPAID_ORDER_MINUTES,
@@ -85,6 +86,9 @@ const announceNewOrder = (order: OrderRecord) => {
   getSettings()
     .then(({ orderAlertPhones }) => smsNewOrder(order, orderAlertPhones ?? []))
     .catch((error) => console.error(`Could not text ${order.number}`, error))
+  markPopularDishes(order.items.map(({ productId }) => productId)).catch((error) =>
+    console.error(`Could not update popular dishes after ${order.number}`, error),
+  )
 }
 
 const orderResult = (order: OrderRecord, clientSecret?: string) => ({

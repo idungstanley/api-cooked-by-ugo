@@ -5,6 +5,7 @@ import { createId } from '../../lib/ids.js'
 import { currentStaff, requireAuth, requirePermission } from '../../middleware/auth.js'
 import { parse } from '../../middleware/validate.js'
 import { Order } from '../orders/orders.model.js'
+import { emailNewReview } from './reviews.emails.js'
 import { displayNameFor, Review, summariseReviews } from './reviews.model.js'
 
 export const reviewInput = z.object({
@@ -33,10 +34,15 @@ export const createReview = async (
     rating: input.rating,
     comment: input.comment || undefined,
     likedItems: input.likedItems.filter((name) => itemNames.has(name)),
-  }).catch((error) => {
-    if (isDuplicateKey(error)) throw conflict('You have already reviewed this order')
-    throw error
   })
+    .catch((error) => {
+      if (isDuplicateKey(error)) throw conflict('You have already reviewed this order')
+      throw error
+    })
+    .then((review) => {
+      emailNewReview(review)
+      return review
+    })
 }
 
 /** What the website shows: comments only, newest first, without any private details. */
