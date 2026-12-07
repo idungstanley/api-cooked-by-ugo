@@ -1,6 +1,7 @@
 import { env } from '../../config/env.js'
 import { escapeHtml, sendEmail } from '../../services/email.js'
 import { sendSms } from '../../services/sms.js'
+import { notifyOrderStaff } from '../push/push.service.js'
 import {
   button,
   label,
@@ -299,4 +300,23 @@ export const smsNewOrder = (order: OrderDoc, phones: string[]) => {
     .filter(Boolean)
     .join('\n')
   for (const phone of phones) sendSms(phone, content)
+}
+
+/** A notification on staff phones and computers, so a new order is noticed straight away. */
+export const pushNewOrder = (order: OrderDoc) => {
+  const items = order.items.reduce((count, { quantity }) => count + quantity, 0)
+  const when = order.scheduledFor
+    ? `Start ${shortClock(order.scheduledFor)}`
+    : `Arrives ~${shortClock(arrivalTime(order))}`
+  notifyOrderStaff({
+    title: `New order ${order.number} · ${money(order.total)}`,
+    body: [
+      order.allergyNote ? `⚠ Allergy: ${order.allergyNote}` : '',
+      `${order.customerName}, ${order.postcode}. ${items} item${items === 1 ? '' : 's'}. ${when}.`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    url: `/orders/${order._id}`,
+    tag: `order-${order._id}`,
+  }).catch((error) => console.error(`Could not push ${order.number}`, error))
 }

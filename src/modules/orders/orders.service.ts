@@ -33,6 +33,7 @@ import {
   emailRiderAssigned,
   emailOrderConfirmation,
   smsNewOrder,
+  pushNewOrder,
   emailOutForDelivery,
   emailRefund,
   emailScheduledReminder,
@@ -77,6 +78,7 @@ const announceNewOrder = (order: OrderRecord) => {
   try {
     announceOrderChange(order)
     emailOrderConfirmation(order)
+    pushNewOrder(order)
   } catch (error) {
     console.error(`Could not announce ${order.number}`, error)
   }

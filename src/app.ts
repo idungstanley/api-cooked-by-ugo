@@ -15,6 +15,7 @@ import { offersRouter } from './modules/offers/offers.routes.js'
 import { ordersRouter } from './modules/orders/orders.routes.js'
 import { publicRouter } from './modules/orders/public.routes.js'
 import { webhookRouter } from './modules/orders/webhook.routes.js'
+import { pushRouter } from './modules/push/push.routes.js'
 import { reviewsRouter } from './modules/reviews/reviews.routes.js'
 import { settingsRouter } from './modules/settings/settings.routes.js'
 import { staffRouter } from './modules/staff/staff.routes.js'
@@ -50,6 +51,7 @@ export const createApp = () => {
   app.use('/api/content', contentRouter)
   app.use('/api/customers', customersRouter)
   app.use('/api/uploads', uploadsRouter)
+  app.use('/api/push', pushRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
